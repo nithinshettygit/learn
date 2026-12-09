@@ -1,0 +1,124 @@
+Here is a clean, focused, step-by-step setup guide strictly for setting up SSH authentication and local Git identity for a single work GitHub account on Windows.
+You can save this document as a reference guide.
+
+GitHub SSH & Local Setup Guide (Windows – Single Work Account)
+
+Target OS: Windows 10 / Windows 11
+Tools Required: Git for Windows, PowerShell, Built-in Windows OpenSSH Client
+Scope: Local Git attribution + SSH key generation, registration, and repository setup
+
+Step 1: Configure Local Git Identity (Attribution)
+
+Before setting up SSH, configure your local Git installation so every commit is stamped with your work name and email.
+1. Open PowerShell (standard user).
+2. Run the following commands with your work details:powershell
+git config --global user.name "Your Full Name"
+git config --global user.email "your.name@company.com"
+Use code with caution.
+3. Verify the settings were saved:powershell
+git config --global --list
+Use code with caution.
+
+Step 2: Check for Existing SSH Keys
+
+Check if your Windows machine already has an SSH key pair generated.
+1. In PowerShell, run:powershell
+Get-ChildItem $env:USERPROFILE\.ssh
+Use code with caution.
+2. Look for files named id_ed25519 and id_ed25519.pub (or id_rsa and id_rsa.pub).
+	• If the folder does not exist or has no keys, proceed to Step 3.
+
+Step 3: Generate a New SSH Key Pair
+
+Create a modern, secure Ed25519 cryptographic key pair linked to your work email.
+1. Run this command in PowerShell:powershell
+ssh-keygen -t ed25519 -C "your.name@company.com"
+Use code with caution.
+2. File Location Prompt: Press Enter to accept the default path (C:\Users\<YourUsername>\.ssh\id_ed25519).
+3. Passphrase Prompt: Type a strong passphrase (recommended for office laptops) and press Enter, then type it again. (Or press Enter twice to leave it blank.)
+This creates two files in C:\Users\<YourUsername>\.ssh\:
+• id_ed25519 — Your private key (never share this file).
+• id_ed25519.pub — Your public key (safe to upload to GitHub).
+
+Step 4: Enable Windows SSH Agent & Load Your Key
+
+The Windows SSH Agent stores your unlocked private key securely in memory so you do not have to re-enter your passphrase on every git push or git pull.
+1. Open PowerShell as Administrator (Right-click Start → Terminal (Admin) or PowerShell (Admin)) and run:powershell
+Get-Service -Name ssh-agent | Set-Service -StartupType Automatic
+Start-Service ssh-agent
+Use code with caution.
+2. Close the Administrator window and open a standard PowerShell window.
+3. Add your private key to the running agent:powershell
+ssh-add $env:USERPROFILE\.ssh\id_ed25519
+Use code with caution.
+(Enter your key's passphrase if you created one in Step 3.)
+4. Confirm the key is loaded:powershell
+ssh-add -l
+Use code with caution.
+
+Step 5: Copy Your Public Key
+
+Copy the exact contents of your .pub file to the Windows clipboard without extra spaces or line breaks.
+1. In PowerShell, run:powershell
+Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub | Set-Clipboard
+Use code with caution.
+
+Step 6: Add the Public Key to Your Work GitHub Account
+
+1. Log in to your work GitHub account in your web browser.
+2. Click your profile photo in the top-right corner → Settings.
+3. In the left sidebar, click SSH and GPG keys.
+4. Click New SSH key.
+5. Fill in the details:
+	• Title: Enter a clear label (e.g., Work-Laptop-Windows).
+	• Key type: Leave as Authentication Key.
+	• Key: Press Ctrl + V to paste your copied public key (it starts with ssh-ed25519).
+6. Click Add SSH key.
+7. If your company uses SAML Single Sign-On (SSO):
+	• Click Configure SSO next to your newly added key.
+	• Click Authorize next to your company's GitHub organization.
+
+Step 7: Test Your SSH Connection
+
+Verify that your Windows machine can authenticate with GitHub over SSH.
+1. In PowerShell, run:powershell
+ssh -T git@github.com
+Use code with caution.
+2. If you see a warning asking "Are you sure you want to continue connecting?", type yes and press Enter.
+3. Success Message:Hi <your-username>! You've successfully authenticated, but GitHub does not provide shell access.
+
+Step 8: Configure Your Repositories to Use SSH
+
+
+For New Repositories (Cloning)
+
+1. On GitHub, open your repository and click the green Code button.
+2. Select the SSH tab and copy the URL (git@github.com:company-org/repo-name.git).
+3. Clone it in PowerShell:powershell
+git clone git@github.com:company-org/repo-name.git
+Use code with caution.
+
+For Existing Local Repositories (Switching from HTTPS to SSH)
+
+1. Navigate into your existing project folder in PowerShell:powershell
+cd C:\path\to\your\project
+Use code with caution.
+2. Switch the remote URL to SSH:powershell
+git remote set-url origin git@github.com:company-org/repo-name.git
+Use code with caution.
+3. Verify the change:powershell
+git remote -v
+Use code with caution.
+(Both fetch and push URLs should now start with git@github.com:.)
+
+Quick Reference & Troubleshooting (Windows)
+
+
+Issue / Check	PowerShell Command
+Verify SSH connection	ssh -T git@github.com
+Check loaded SSH keys	ssh-add -l
+Check if SSH Agent is running	Get-Service ssh-agent
+View your public key again	Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub
+Ensure Windows Git uses built-in OpenSSH	git config --global core.sshCommand "C:/Windows/System32/OpenSSH/ssh.exe"
+
+Would you like me to export this guide as a downloadable .md or .pdf file, or help you configure SSH commit signing (Verified badge on GitHub) using this same key?
